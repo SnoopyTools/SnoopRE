@@ -1,0 +1,53 @@
+name: Build SnoopRE (unsigned IPA)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish a Release
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: brew install xcodegen meson ninja pkg-config
+
+      - name: Build Rizin (iOS arm64 static lib)
+        run: ./core/build-rizin.sh
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (no code signing)
+        run: |
+          xcodebuild \
+            -project SnoopRE.xcodeproj \
+            -scheme SnoopRE \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/SnoopRE.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            clean archive
+
+      - name: Package .ipa
+        run: |
+          APP="build/SnoopRE.xcarchive/Products/Applications/SnoopRE.app"
+          echo "App: $APP"
+          # Sanity: the bridge entry points must be present in the binary.
+          nm -gU "$APP/SnoopRE" | grep -E " _sr_(new|open|cmd)$" || { echo "bridge symbols missing"; exit 1; }
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qr SnoopRE.ipa Payload
+          ls -lh SnoopRE.ipa
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: SnoopRE build ${{ github.run_number }}
+          files: SnoopRE.ipa
