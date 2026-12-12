@@ -38,7 +38,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ARCHS: arm64
         SWIFT_OBJC_BRIDGING_HEADER: Sources/SnoopRE-Bridging-Header.h
-        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/build/rizin/include
+        HEADER_SEARCH_PATHS:
+          - $(PROJECT_DIR)/build/rizin/include
+          - $(PROJECT_DIR)/build/rizin/include/sdb
         LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/build/rizin
         # force_load pulls in all of rizin's objects so its bin/arch/analysis
         # plugins register themselves (they're referenced via static tables).
