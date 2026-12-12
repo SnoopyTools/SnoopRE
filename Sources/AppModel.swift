@@ -85,7 +85,9 @@ final class AppModel: ObservableObject {
         let prefix = dataPrefix
         Task {
             do {
-                let rz = try await bg { try Rizin.open(path: path, dataPrefix: prefix) }
+                let rz = try await Task.detached(priority: .userInitiated) {
+                    try Rizin.open(path: path, dataPrefix: prefix)
+                }.value
                 self.rizin = rz
                 await self.loadStatics()         // info/strings/symbols/sections: no analysis needed
                 self.status = "Analyzing…"
