@@ -1,7 +1,7 @@
 #include "RizinBridge.h"
 #include <rz_core.h>
 #include <rz_util.h>
-#include <rz_build_version.h> // generated: defines RZ_VERSION
+// RZ_VERSION comes in transitively via rz_userconf.h (included by rz_core.h).
 
 #include <stdlib.h>
 #include <string.h>
@@ -43,7 +43,6 @@ char *sr_open(void *core_, const char *path, const char *data_prefix) {
 	// Point rizin at bundled data files when we have them, and keep output
 	// plain (no ANSI colour) so the UI can parse/show it cleanly.
 	if (data_prefix && *data_prefix) {
-		rz_path_set_prefix(core->sys_path, data_prefix);
 		char *e = rz_str_newf("e dir.prefix=%s", data_prefix);
 		if (e) {
 			rz_core_cmd0(core, e);
@@ -94,5 +93,9 @@ void sr_close(void *core_) {
 }
 
 char *sr_version(void) {
+#ifdef RZ_VERSION
 	return dupstr(RZ_VERSION);
+#else
+	return dupstr("rizin");
+#endif
 }

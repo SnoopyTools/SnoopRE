@@ -12,7 +12,7 @@
 set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-RIZIN_REF=${RIZIN_REF:-v0.10.0}
+RIZIN_REF=${RIZIN_REF:-v0.9.1}
 MINVER=${MINVER:-16.0}
 
 WORK="$ROOT/build/rizin-src"
