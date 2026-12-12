@@ -48,4 +48,5 @@ targets:
           - -Wl,-force_load,$(PROJECT_DIR)/build/rizin/librizin.a
           - -lc++
           - -lresolv
+          - -lbz2
         ENABLE_BITCODE: NO
