@@ -9,6 +9,20 @@ enum Theme {
     static let monoSmall = Font.system(.caption, design: .monospaced)
 }
 
+/// Simple empty-state placeholder (ContentUnavailableView is iOS 17+).
+struct EmptyNote: View {
+    let title: String
+    let systemImage: String
+    init(_ title: String, systemImage: String) { self.title = title; self.systemImage = systemImage }
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: systemImage).font(.system(size: 44)).foregroundStyle(.secondary)
+            Text(title).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 struct ContentView: View {
     @StateObject private var model = AppModel()
 
@@ -171,8 +185,7 @@ struct FunctionsTab: View {
     var body: some View {
         Group {
             if model.functions.isEmpty {
-                ContentUnavailableView(model.analyzed ? "No functions" : "Analyzing…",
-                                       systemImage: "function")
+                EmptyNote(model.analyzed ? "No functions" : "Analyzing…", systemImage: "function")
             } else {
                 List(filtered) { fn in
                     NavigationLink {
@@ -213,7 +226,7 @@ struct StringsTab: View {
             }
         }
         .searchable(text: $query, prompt: "Filter strings")
-        .overlay { if model.strings.isEmpty { ContentUnavailableView("No strings", systemImage: "textformat") } }
+        .overlay { if model.strings.isEmpty { EmptyNote("No strings", systemImage: "textformat") } }
     }
 }
 
