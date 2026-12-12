@@ -42,10 +42,13 @@ targets:
           - $(PROJECT_DIR)/build/rizin/include
           - $(PROJECT_DIR)/build/rizin/include/sdb
         LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/build/rizin
-        # force_load pulls in all of rizin's objects so its bin/arch/analysis
-        # plugins register themselves (they're referenced via static tables).
+        # Link the archive normally (first-definition wins). rizin's bundled
+        # deps are link_whole'd into several of its module libs, so the archive
+        # has duplicate members; -force_load would pull them all and clash.
+        # Plugins are still pulled in because rizin references them via static
+        # plugin tables.
         OTHER_LDFLAGS:
-          - -Wl,-force_load,$(PROJECT_DIR)/build/rizin/librizin.a
+          - -lrizin
           - -lc++
           - -lresolv
           - -lbz2
